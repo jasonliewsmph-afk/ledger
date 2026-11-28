@@ -1,0 +1,37 @@
+{
+ "id": "/ledger/",
+ "name": "Ledger",
+ "short_name": "Ledger",
+ "description": "A simple expense tracker that keeps your records in your own Google Drive",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "lang": "en",
+ "background_color": "#f7f4f0",
+ "theme_color": "#f7f4f0",
+ "categories": [
+  "finance",
+  "productivity"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

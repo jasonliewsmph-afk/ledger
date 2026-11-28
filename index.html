@@ -8,11 +8,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="记账">
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+/* App 名称跟语言走：中文「记账」，英文「Ledger」（加到主屏幕时用的名字） */
+(function () { var l; try { l = JSON.parse(localStorage.getItem('ledger.lang')); } catch (e) {}
+  if (l !== 'zh' && l !== 'en') l = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+  var n = l === 'en' ? 'Ledger' : '记账';
+  document.write('<title>' + n + '</title><meta name="apple-mobile-web-app-title" content="' + n + '"><link rel="manifest" href="manifest' + (l === 'en' ? '-en' : '') + '.webmanifest">');
+})();
+</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>记账</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <script>
@@ -40,7 +46,7 @@
   --in: #2f7d4f;
   --danger: #c8372a;
   --hero-danger: #c8372a;
-  --warn-bg: #fbf0d9;
+  --warn-bg: #fbf0d9; --amber: #e0962b;
   --warn-ink: #7a5200;
   --warn-line: #f0d79a;
   --track: #ece5dd;
@@ -62,7 +68,7 @@
   --bg: #141110; --surface: #1e1a17; --hero: #261f19; --hero-line: #3a2f26; --hero-ink: #f2ebe3; --hero-sub: #b2a394;
   --ink: #f2ebe3; --ink-2: #cdbfb1; --muted: #9a8b7d; --line: #332b25; --line-soft: #29231e;
   --accent: #c99568; --on-accent: #1a120b; --in: #57c38a; --danger: #ff6f5e; --hero-danger: #ff7b6b;
-  --warn-bg: #3a2d12; --warn-ink: #f3cf7c; --warn-line: #5a4518; --track: #2f2823;
+  --warn-bg: #3a2d12; --warn-ink: #f3cf7c; --amber: #f0ad4a; --warn-line: #5a4518; --track: #2f2823;
   --key-bg: #2a2420; --key-line: #3a322b; --key-ink: #f2ebe3; --key-active: #3a322b;
   --op-bg: #33271d; --op-line: #4a3828; --op-ink: #e0b48b; --op-active: #42321f;
   --ok-bg: #17361f; --ok-ink: #8fe0a9; --urgent-bg: #3b1a16; --urgent-line: #6b2a22; --urgent-ink: #ffb3a8;
@@ -351,6 +357,15 @@ button.dbar { border: 0; background: none; padding: 0; }
 .cr-chip { flex: none; border-radius: 999px; padding: 1px 10px; font-size: .8rem; font-weight: 700; background: currentColor; }
 .cr-chip { color: inherit; background: rgba(0,0,0,.08); }
 .cc-hero { gap: 10px; }
+.cc-owe { padding: 14px 16px; display: grid; gap: 12px; }
+.ow-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .ow-top .lbl { color: var(--muted); font-size: .9rem; }
+.ow-top b { font-size: 1.9rem; font-weight: 700; letter-spacing: -.01em; }
+.ow-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ow-parts > div { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; row-gap: 2px; align-items: center; background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: .8rem; color: var(--ink-2); min-width: 0; }
+.ow-parts b { grid-column: 1 / -1; font-size: 1.15rem; color: var(--ink); } .ow-parts small { grid-column: 1 / -1; color: var(--muted); font-size: .72rem; }
+.ow-parts .dot { width: 8px; height: 8px; border-radius: 50%; }
+.ow-bar { margin: 0; }
+.ow-claim { display: flex; align-items: center; gap: 8px; border: 1px dashed var(--line); background: none; border-radius: 12px; padding: 10px 12px; color: var(--ink-2); font-size: .85rem; text-align: left; } .ow-claim span:first-child { flex: 1; } .ow-claim b { color: var(--ink); font-size: 1rem; } .ow-lim { color: var(--muted); font-size: .78rem; margin-top: -6px; }
 .cc-top { display: flex; justify-content: space-between; align-items: center; }
 .cc-chip { border-radius: 999px; padding: 2px 12px; font-size: .8rem; font-weight: 700; background: var(--accent); color: #fff; }
 .cc-chip.bad { background: var(--danger); } .cc-chip.ok { background: var(--in); }
@@ -360,6 +375,7 @@ button.dbar { border: 0; background: none; padding: 0; }
 .cc-tiles > div { background: var(--surface); border-radius: 12px; padding: 10px 12px; display: grid; min-width: 0; }
 .cc-tiles small { color: var(--muted); font-size: .72rem; }
 .cc-tiles b { font-size: 1.25rem; }
+.cc-tiles small + b + small, .cc-tiles b + small { font-size: .7rem; margin-top: 2px; }
 .cc-pay { display: flex; gap: 6px; flex-wrap: wrap; }
 .cc-pay .btn { flex: 1 1 0; padding: 10px 6px; }
 .cc-other { display: flex; gap: 8px; }
@@ -510,6 +526,22 @@ html, body { overscroll-behavior-x: none; }
 .row-acts.full .ra-edit { width: 0; padding: 0; overflow: hidden; }
 .row-acts.full .ra-del { flex-grow: 1; }
 .banner.slim { padding: 8px 12px; font-size: .8rem; border-radius: 10px; margin-bottom: -6px; }
+.near-bar .nb-x { padding: 2px 4px 2px 10px; opacity: .7; font-size: .85rem; }
+.tile .sub .rest.near, .crow .sub .rest.near { color: var(--amber); font-weight: 600; }
+.recap { padding: 14px 16px; display: grid; gap: 10px; }
+.rcp-h { display: flex; justify-content: space-between; align-items: center; } .rcp-h b { font-size: 1rem; }
+.rcp-x { width: 34px; height: 34px; border: 0; border-radius: 10px; background: var(--bg); color: var(--ink-2); margin: -6px -6px -6px 0; }
+.rcp-big { display: flex; align-items: baseline; gap: 6px 10px; flex-wrap: wrap; } .rcp-big .lbl { color: var(--muted); font-size: .85rem; }
+.rcp-big .num { font-family: var(--f-num); font-size: 1.6rem; font-weight: 700; }
+.rcp-d { font-size: .8rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.rcp-d.up { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); } .rcp-d.down { color: var(--in); background: color-mix(in srgb, var(--in) 12%, transparent); }
+.rcp-bud { font-size: .85rem; } .rcp-bud .ok { color: var(--in); font-weight: 600; } .rcp-bud .neg { color: var(--danger); font-weight: 600; }
+.rcp-top { display: grid; gap: 7px; }
+.rcp-row { display: grid; grid-template-columns: 6.5em 1fr auto; gap: 10px; align-items: center; font-size: .85rem; }
+.rcp-row .nm { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rcp-row .tbar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; } .rcp-row .tbar i { display: block; height: 100%; border-radius: 3px; }
+.rcp-row .num { font-family: var(--f-num); font-size: .85rem; }
+.rcp-foot { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line-soft); padding-top: 8px; }
 .rc-card { padding: 10px 12px; gap: 6px; border-radius: 12px; }
 .rc-card .rc-btns .btn { padding: 6px 4px; font-size: .8rem; border-radius: 10px; }
 .rc-card .rc-amt { font-size: 1rem; }
@@ -535,6 +567,12 @@ body.gate header.top, body.gate nav.bottom { display: none; }
 .pp { width: min(560px, 100%); height: min(640px, 82vh); background: var(--surface); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
 .pp-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 10px 18px; border-bottom: 1px solid var(--line); }
 .pp-x { width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--bg); color: var(--ink); font-size: 1rem; }
+.pp.ex { height: auto; }
+.pp.news { max-height: 86vh; } .pp.news .ex-body { overflow-y: auto; gap: 14px; }
+.nw { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+.nw-ic { width: 36px; height: 36px; border-radius: 10px; background: var(--bg); display: grid; place-items: center; font-size: 1.1rem; }
+.nw b { display: block; font-size: .95rem; margin-bottom: 2px; } .nw span { font-size: .84rem; color: var(--ink-2); line-height: 1.5; }
+.ex-body { padding: 16px 18px 18px; display: grid; gap: 12px; } .ex-body .btn { min-height: 48px; } .ex-body .note { margin: 0; } .ex-tip { font-size: .8rem; }
 .pp iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
 .gate-paste { text-align: left; margin: -2px 0 4px; } .gate-paste label { display: block; font-size: .85rem; color: var(--ink-2); margin: 0 2px 6px; }
 .conn-err { margin: 10px 2px 0; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-ink); font-size: .88rem; line-height: 1.5; }
@@ -1046,6 +1084,14 @@ function deleteStatement(id) {
 function authorizeCalendar() {
   return '已允许使用日历：' + CalendarApp.getDefaultCalendar().getName();
 }
+/** 在 Apps Script 选这个按「执行」一次：允许 App 用 Google 登录（会问几项权限，全部允许） */
+function authorizeLogin() {
+  UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=test', { muteHttpExceptions: true });
+  CacheService.getScriptCache().get('x');
+  var me = Session.getEffectiveUser().getEmail();
+  CalendarApp.getDefaultCalendar();
+  return '好了，可以用 Google 登录了：' + me;
+}
 
 /* ---------- 写入交易 ---------- */
 function txRow_(t, names) {
@@ -1217,6 +1263,8 @@ const budget = () => {
   if (!Array.isArray(b.alloc)) b.alloc = DEFAULT_ALLOC.filter(r => r.cat === REST || settings().cats.some(c => c.id === r.cat));
   return b;
 };
+// 每个分类这个月的预算（金额）
+function catBudgets(b = budget()) { const m = {}; for (const r of b.alloc) if (r.cat !== REST && b.total > 0) m[r.cat] = r2((m[r.cat] || 0) + rowBud(b, r)); return m; }
 const catOf = id => settings().cats.find(c => c.id === id) || settings().cats.find(c => c.id === 'other') || { id: 'other', name: '其他', color: 5, kind: 'normal' };
 const acctOf = id => settings().accounts.find(a => a.id === id) || { id, name: id, opening: 0 };
 const color = c => `var(--c${c})`;
@@ -1426,6 +1474,7 @@ async function webCall(fn, args) {
   if (!d.ok) {
     if (own && /^NOAUTH/.test(d.error || '')) { store.set('ledger.gtok', null); throw authErr(); }
     if (own && /连接密码不对/.test(d.error || '')) throw new Error('电脑上的 Apps Script 还要更新成新的 Code，才能用 Google 登录');
+    if (own && /UrlFetchApp|script\.external_request|Session\.getEffectiveUser|permission to call/i.test(d.error || '')) throw new Error('Apps Script 还没允许新的权限：打开 Apps Script，上面选 authorizeLogin，按「执行」，全部允许，再部署成 New version');
     throw new Error(d.error || '出错了');
   }
   return d.result;
@@ -1461,8 +1510,28 @@ function saveSettings(next) {
   S.settings = next; render();
   return queued(() => api('saveSettings', next)).catch(e => { toast('设置没存上：' + errMsg(e)); reload(); });
 }
+// 记一笔之后，这个分类（或整个月预算）刚好过了 80% 或 100%，就提醒一下
+function usage() {
+  const m = today().slice(0, 7), list = monthTxns(m), b = budget(), by = spendByCat(list), cb = catBudgets(b), u = {};
+  for (const id in cb) if (cb[id] > 0) u[id] = (by.get(id) || 0) / cb[id];
+  if (b.total > 0) u.__all = summary(list).out / b.total;
+  return u;
+}
+function warnAfterSave(u0, t) {
+  if (!t || t.dir !== 'out' || !t.date.startsWith(today().slice(0, 7))) return;
+  const u1 = usage(), hit = k => u1[k] != null && (u0[k] || 0) < .8 && u1[k] >= .8 || (u0[k] || 0) <= 1 && u1[k] > 1;
+  const k = hit(t.cat) ? t.cat : hit('__all') ? '__all' : null; if (!k) return;
+  const name = k === '__all' ? tr('本月预算') : catOf(k).name.split(' / ')[0], over = u1[k] > 1, en = LANG === 'en';
+  const bud = k === '__all' ? budget().total : catBudgets()[k], spent = r2(u1[k] * bud);
+  setTimeout(() => {
+    const pc = Math.round(u1[k] * 100), m = money(Math.abs(r2(bud - spent)));
+    toast(en ? (over ? `${name} is over budget by ${m}` : `${name} is ${pc}% used, ${m} left this month`) : (over ? `${name} 超出预算 ${m}` : `${name} 已用 ${pc}%，这个月还剩 ${m}`));
+    try { navigator.vibrate && navigator.vibrate(over ? [40, 60, 40] : 30); } catch {}
+  }, 1000);
+}
 async function saveTxn(t) {
-  S.txns.set(t.id, t); render();
+  const u0 = usage();
+  S.txns.set(t.id, t); render(); warnAfterSave(u0, t);
   try { await queued(() => api('saveTxn', t)); } catch (e) { toast('没存上：' + errMsg(e)); reload(); throw e; }
 }
 async function saveTxns(list) {
@@ -1498,7 +1567,13 @@ async function reload() {
       store.set('ledger.lang', want);
     }
     render();
-    if (!store.get('ledger.onboarded') && guideBox.hidden) { if (!S.txns.size) openGuide(); else if (isG()) openGuide(true); }   // 登录后第一次：空账本 → 完整引导；已经有记录的旧账本 → 只看小技巧
+    if (claimOn() && !settings().cats.some(c => c.id === 'claim')) {
+      const cs = settings().cats, i = cs.findIndex(c => c.id === 'other');
+      const claim = { id: 'claim', name: LANG === 'en' ? 'Reimbursable' : '报销', color: 7, kind: 'transfer' };
+      saveSettings({ ...settings(), cats: i < 0 ? [...cs, claim] : [...cs.slice(0, i), claim, ...cs.slice(i)] });
+    }
+    if (!store.get('ledger.onboarded') && guideBox.hidden) { store.set('ledger.news', NEWS_ID); if (!S.txns.size) openGuide(); else if (isG()) openGuide(true); }
+    else if (store.get('ledger.news') !== NEWS_ID && guideBox.hidden && S.txns.size) showNews();   // 登录后第一次：空账本 → 完整引导；已经有记录的旧账本 → 只看小技巧
   } catch (e) {
     if (e.auth && isG()) {   // Google 通行证过期：悄悄续期（会离开一下再回来）；不行就请用户按一下
       if (gCanSilent() && $('#overlay').hidden && guideBox.hidden) return gLogin('none', CONN.email);
@@ -1572,6 +1647,27 @@ function daysInfo() {
   const left = isCur ? days - +t.slice(8) + 1 : isPast ? 0 : days;
   return { days, left, isCur, isPast };
 }
+// 每个月 1–7 号，首页最上面显示上个月的小结（按 ✕ 就不再显示那个月的）
+const MON_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const monName = ym => LANG === 'en' ? MON_EN[+ym.slice(5) - 1] : `${+ym.slice(5)}月`;
+function recapHtml(isCur) {
+  const td = today(), pm = shiftMonth(td.slice(0, 7), -1);
+  if (!isCur || +td.slice(8) > 7 || store.get('ledger.recapSeen') === pm) return '';
+  const list = monthTxns(pm); if (!list.length) return '';
+  const s = summary(list), prev = summary(monthTxns(shiftMonth(pm, -1))), b = budget();
+  const top = [...spendByCat(list)].sort((a, c) => c[1] - a[1]).slice(0, 3), max = top.length ? top[0][1] : 1;
+  const d = prev.out > 0 ? Math.round((s.out - prev.out) / prev.out * 100) : null, pmm = monName(shiftMonth(pm, -1));
+  const cmp = d == null ? '' : d === 0 ? (LANG === 'en' ? `Same as ${pmm}` : `和${pmm}差不多`)
+    : LANG === 'en' ? `${Math.abs(d)}% ${d > 0 ? 'more' : 'less'} than ${pmm}` : `比${pmm}${d > 0 ? '多' : '少'} ${Math.abs(d)}%`;
+  const bud = b.total > 0 ? (s.out <= b.total ? `<span class="ok">省下 ${money(r2(b.total - s.out))}</span>` : `<span class="neg">超出预算 ${money(r2(s.out - b.total))}</span>`) : '';
+  return `<section class="card recap">
+    <div class="rcp-h"><b data-notr>${LANG === 'en' ? `${monName(pm)} recap` : `${monName(pm)}小结`}</b><button class="rcp-x" data-recapx="${pm}" aria-label="关闭">✕</button></div>
+    <div class="rcp-big"><span class="lbl">花了</span><b class="num">${money(s.out)}</b>${cmp ? `<span class="rcp-d ${d > 0 ? 'up' : 'down'}" data-notr>${d > 0 ? '▲' : d < 0 ? '▼' : ''} ${cmp}</span>` : ''}</div>
+    ${bud ? `<div class="rcp-bud">${bud}</div>` : ''}
+    ${top.length ? `<div class="rcp-top">${top.map(([id, v]) => { const c = catOf(id); return `<div class="rcp-row"><span class="nm"><span class="dot" style="background:${color(c.color)}"></span>${esc(c.name.split(' / ')[0])}</span><span class="tbar"><i style="width:${(v / max * 100).toFixed(1)}%;background:${color(c.color)}"></i></span><b class="num">${money(v)}</b></div>`; }).join('')}</div>` : ''}
+    <div class="rcp-foot"><span>共 ${list.length} 笔 · 收入 ${money(s.inn)}</span><button class="linkish" data-recapgo="${pm}">看详情 ›</button></div>
+  </section>`;
+}
 function renderHome() {
   const all = monthTxns();
   const s = summary(all);
@@ -1603,7 +1699,7 @@ function renderHome() {
     budgetHtml = `<button class="set-budget" data-goto="budget">＋ 设个月预算</button>`;
   }
   const guesses = all.filter(t => t.guess).length;
-  const catBud = {}; for (const r of b.alloc) if (r.cat !== REST && b.total > 0) catBud[r.cat] = r2((catBud[r.cat] || 0) + rowBud(b, r));
+  const catBud = catBudgets(b);
   const tiles = spendCats().map(c => ({ c, v: byCat.get(c.id) || 0, bud: catBud[c.id] || 0 }))
     .filter(x => x.v > 0 || x.bud > 0).sort((a, b2) => b2.v - a.v);
   const recent = all.sort(sortDesc).slice(0, 5);
@@ -1626,9 +1722,13 @@ function renderHome() {
 
   // 要处理的事放最上面：信用卡提醒、到期的固定开销、我猜的分类
   const guessBar = guesses ? `<button class="banner slim" data-guesses="1"><span>有 <b>${guesses}</b> 笔分类是我猜的，点这里确认</span><span aria-hidden="true">›</span></button>` : '';
+  const nearList = isCur ? tiles.filter(x => x.bud > 0 && x.v <= x.bud && x.v / x.bud >= .8).map(x => [x.c.id, x.c.name.split(' / ')[0], Math.round(x.v / x.bud * 100)]) : [];
+  if (isCur && b.total > 0 && s.out <= b.total && s.out / b.total >= .8) nearList.unshift(['__all', '本月预算', Math.round(s.out / b.total * 100)]);
+  const nh = store.get('ledger.nearHide') || {}, nearKey = nearList.map(x => x[0]).join(',');
+  const nearBar = nearList.length && !(nh.d === today() && nh.k === nearKey) ? `<button class="banner slim near-bar" data-goto="budget" data-nearkey="${esc(nearKey)}"><span>快用完了：${nearList.slice(0, 3).map(([k, nm, p]) => `<b${k === '__all' ? '' : ' data-notr'}>${esc(nm)}</b> ${p}%`).join(LANG === 'en' ? ', ' : '、')}${nearList.length > 3 ? (LANG === 'en' ? ` +${nearList.length - 3}` : ` 等 ${nearList.length} 项`) : ''}</span><span class="nb-x" data-nearhide="1" role="button" aria-label="今天不再提醒">✕</span></button>` : '';
   const n = (store.get('ledger.outbox') || []).length;
   const authBar = isG() && !gTok() ? `<button class="banner" id="g-relogin"><span>Google 登录过期了${n ? `，还有 ${n} 项没同步` : ''}</span><b>重新登录 ›</b></button>` : '';
-  return `${authBar}${cardReminderHtml()}${recurCardsHtml()}${guessBar}${mode === 'today' ? todayHero : `<section class="hero hero-c">
+  return `${authBar}${cardReminderHtml()}${recurCardsHtml()}${recapHtml(isCur)}${nearBar}${guessBar}${mode === 'today' ? todayHero : `<section class="hero hero-c">
     <div class="h-head"><span class="lbl">${isPast ? '这个月花了' : '这个月到现在花了'}</span>${seg}</div>
     <div class="h-top">
       <div class="h-main">
@@ -1640,13 +1740,13 @@ function renderHome() {
   </section>`}
   ${many ? `<h2 class="sec-h cat-h"><span>分类</span><button class="linkish" data-catall="1">${showAll ? '只看前 4 个' : `显示全部（${tiles.length}）`}</button></h2>` : ''}
   ${tiles.length ? `<div class="${asList ? 'card clist' : 'tiles'}">${shown.map(({ c, v, bud }) => {
-    const over = bud > 0 && v > bud;
+    const over = bud > 0 && v > bud, near = bud > 0 && !over && v / bud >= .8;
     const pd = bud > 0 && !over && !isPast && daysLeft > 0 ? `<span class="perday">每天约可花 <b>${money(Math.floor((bud - v) / daysLeft * 100) / 100)}</b></span>` : '';
     return `<button class="${asList ? 'crow' : 'tile'}" data-filtercat="${c.id}" aria-label="${esc(c.name)}">
       <span class="t-top"><span class="nm"><span class="dot" style="background:${color(c.color)}"></span>${esc(c.name.split(' / ')[0])}</span>
         <span class="amt ${over ? 'over' : ''}" data-n="t:${c.id}" data-v="${v}">${money(v)}</span></span>
-      ${bud > 0 ? `<span class="tbar"><i data-w="t:${c.id}" ${over ? 'data-o="1"' : ''} style="width:${Math.min(100, v / bud * 100).toFixed(1)}%;background:${over ? 'var(--danger)' : color(c.color)}"></i></span>` : ''}
-      <span class="sub">${bud > 0 ? (over ? `<span class="over">超出 ${money(r2(v - bud))}</span>` : `${pd}<span class="rest">剩 ${money(r2(bud - v))}</span>`) : `<span>占 ${Math.round(v / total * 100)}%</span>`}</span>
+      ${bud > 0 ? `<span class="tbar"><i data-w="t:${c.id}" ${over ? 'data-o="1"' : ''} style="width:${Math.min(100, v / bud * 100).toFixed(1)}%;background:${over ? 'var(--danger)' : near ? 'var(--amber)' : color(c.color)}"></i></span>` : ''}
+      <span class="sub">${bud > 0 ? (over ? `<span class="over">超出 ${money(r2(v - bud))}</span>` : `${pd}<span class="rest${near ? ' near' : ''}">剩 ${money(r2(bud - v))}${near ? ` · 已用 ${Math.round(v / bud * 100)}%` : ''}</span>`) : `<span>占 ${Math.round(v / total * 100)}%</span>`}</span>
     </button>`; }).join('')}</div>` : ''}
   <h2 class="sec-h"><span>最近</span><a class="linkish" href="#flow">全部流水</a></h2>
   ${recent.length ? `<div class="rows">${recent.map(t => rowHtml(t, false)).join('')}</div>` : `<div class="empty">这个月还没有记录。点下面的 ＋ 记第一笔。</div>`}`;
@@ -1856,6 +1956,20 @@ function stmtStatus(s) {
   if (left < 0) return { k: s.paid >= s.min ? 'lateInt' : 'overdue', left };
   return { k: s.paid >= s.min ? 'minPaid' : 'due', left };
 }
+// 信用卡现在总共欠多少 = 最新结单还没还的 + 结单之后新刷的
+// 报销（只给账本主人，跟信用卡一样）：分类 id 是 claim，存成「不计入收支」，所以不算花费也不算收入；
+// 用信用卡付的照样算进欠款。待报销 = 报销的支出 − 已经拿回的
+const claimOn = () => !!creditAcct();
+function claimPending() {
+  let out = 0, inn = 0;
+  for (const t of S.txns.values()) if (t.cat === 'claim') t.dir === 'out' ? out += t.amount : inn += t.amount;
+  return { out: r2(out), inn: r2(inn), left: r2(out - inn) };
+}
+function cardOwe(a) {
+  const s = cardStmts(a.id)[0];
+  const remain = s ? r2(Math.max(0, s.amount - s.paid)) : 0, ub = unbilled(a.id, s ? s.date : '0000');
+  return { remain, ub, total: r2(remain + ub.sum) };
+}
 function unbilled(acctId, since) {
   const list = [...S.txns.values()].filter(t => t.account === acctId && t.dir === 'out' && t.date > since);
   return { sum: r2(list.reduce((a, t) => a + t.amount, 0)), n: list.length };
@@ -1909,13 +2023,24 @@ function renderCard() {
     : s.paid > 0 ? `已还 ${money(s.paid)}${s.paidDate ? `（${cnDate(s.paidDate)}）` : ''}，还差 ${money(remain)} 才还清。` : '';
   const cal = s.calOk === false ? `<p class="cc-cal warn">日历提醒没加成功：${esc(s.calMsg || '')}。请照说明在 Apps Script 按一次「执行」允许使用日历。</p>`
     : s.eventId ? `<p class="cc-cal">${st.k === 'full' ? '已在 Google Calendar 标成已还，提醒已关掉。' : `已加进 Google Calendar：${cnDate(suggestDate(s.due))}（建议还款日）、截止前一天、当天早上 9 点都会提醒。`}</p>` : '';
+  const minLeft = r2(Math.max(0, s.min - s.paid));
+  const owe = `<section class="card cc-owe">
+    <div class="ow-top"><span class="lbl">现在总共欠</span><b class="num">${money(used)}</b></div>
+    <div class="ow-parts">
+      <div><span class="dot" style="background:var(--danger)"></span><span>这期要还</span><b class="num">${money(remain)}</b><small>${st.k === 'full' ? '已还清' : `${cnDate(s.due)}前`}</small></div>
+      <div><span class="dot" style="background:var(--c4)"></span><span>结单后新刷</span><b class="num">${money(ub.sum)}</b><small>下期结单才要还</small></div>
+    </div>
+    ${(() => { const cl = claimPending(); return cl.left > 0 ? `<button class="ow-claim" data-claimflow="1"><span>待报销（还没拿回）</span><b class="num">${money(cl.left)}</b><span aria-hidden="true">›</span></button>` : ''; })()}
+    ${a.limit > 0 ? `<div class="cc-limit ow-bar"><i style="width:${Math.min(100, used / a.limit * 100).toFixed(1)}%"></i></div><small class="ow-lim">额度 ${money(a.limit)} · 还可以刷 ${money(r2(a.limit - used))}</small>` : ''}
+  </section>`;
   return `<div class="page-h"><h2>${esc(a.name)}</h2><span class="note">${+s.date.slice(5, 7)} 月结单</span></div>
+  ${owe}
   <section class="hero cc-hero">
     <div class="cc-top"><span class="lbl">${st.k === 'full' ? '这期已还清' : '最迟还款日'}</span>${chip}</div>
     <div class="cc-due">${cnDate(s.due)} <span>${wdOf(s.due)}</span></div>
     <div class="cc-tiles">
-      <div><small>全额（还清不会有利息）</small><b class="num">${money(s.amount)}</b></div>
-      <div><small>最低还款</small><b class="num">${money(s.min)}</b></div>
+      <div><small>${s.paid > 0 ? '还要还（还清免利息）' : '全额（还清不会有利息）'}</small><b class="num">${money(remain)}</b>${s.paid > 0 ? `<small>结单 ${money(s.amount)} · 已还 ${money(s.paid)}</small>` : ''}</div>
+      <div><small>${s.paid > 0 ? '最低还要还' : '最低还款'}</small><b class="num">${money(minLeft)}</b>${s.paid > 0 ? `<small>${minLeft ? `最低 ${money(s.min)}` : '已还够最低 ✓'}</small>` : ''}</div>
     </div>
     ${statusLine ? `<p class="cc-status">${statusLine}</p>` : ''}
     ${(() => { const ad = payAdvice(s); if (!ad) return ''; return `<div class="cc-advice">
@@ -1943,11 +2068,6 @@ function renderCard() {
       <tr><td>预计最迟还款日</td><td>约 ${cnDate(addDays(nextStmt, 20))}</td></tr>
     </table>
   </section>
-  ${a.limit > 0 ? `<section class="card"><h2>额度 <span class="num" style="color:var(--ink)">${money(a.limit)}</span></h2>
-    <div class="cc-limit"><i style="width:${Math.min(100, used / a.limit * 100).toFixed(1)}%"></i></div>
-    <div class="cc-limit-legend"><span>已用 <b class="num">${money(used)}</b></span><span>剩 <b class="num">${money(r2(a.limit - used))}</b></span></div>
-    <p class="note" style="margin-bottom:0">已用 = 这期还没还的 + 结单后新刷的。</p>
-  </section>` : ''}
   <section class="card"><h2>结单记录</h2>
     ${list.map(x => { const k = stmtStatus(x); return `<div class="day-item" role="button" tabindex="0" data-stedit="${esc(x.id)}"><span class="dot" style="background:${k.k === 'full' ? 'var(--in)' : k.k === 'overdue' ? 'var(--danger)' : 'var(--c4)'}"></span><span class="nm">${+x.date.slice(5, 7)} 月结单 <small class="note">截止 ${cnDate(x.due)} · ${k.k === 'full' ? '已还清' : x.paid > 0 ? `已还 ${money(x.paid)}` : '未还'}</small></span><b class="num">${money(x.amount)}</b></div>`; }).join('')}
     <button class="btn" data-stnew="1" style="margin-top:10px">＋ 新结单</button>
@@ -2275,13 +2395,13 @@ function renderSettings() {
   const s = settings();
   const used = new Map(); for (const t of S.txns.values()) used.set(t.cat, (used.get(t.cat) || 0) + 1);
   return `<section class="card"><h2>分类</h2>
-    ${s.cats.map(c => `<div class="set-row">
+    ${s.cats.filter(c => c.id !== 'claim' || claimOn()).map(c => `<div class="set-row">
       <span class="dot" style="background:${color(c.color)};width:10px;height:10px"></span>
       <div style="display:grid;gap:6px;min-width:0">
         <input type="text" id="cat-name-${c.id}" data-catname="${c.id}" value="${esc(c.name)}" aria-label="分类名称">
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-left:8px">
           <div class="swatches">${[1,2,3,4,5,6,7,8].map(n => `<button class="sw" style="background:${color(n)}" aria-label="颜色 ${n}" aria-pressed="${c.color === n}" data-catcolor="${c.id}" data-col="${n}"></button>`).join('')}</div>
-          <label class="chk"><input type="checkbox" data-catkind="${c.id}" ${c.kind === 'transfer' ? 'checked' : ''}> 不计入收支</label>
+          ${c.id === 'claim' ? '<span class="note">报销：不算花费；用信用卡付的照样算欠款。拿回钱时记一笔「收入 · 报销」</span>' : `<label class="chk"><input type="checkbox" data-catkind="${c.id}" ${c.kind === 'transfer' ? 'checked' : ''}> 不计入收支</label>`}
           <span class="note">${used.get(c.id) || 0} 笔</span>
         </div>
       </div>
@@ -2297,7 +2417,7 @@ function renderSettings() {
         <input type="text" id="acct-name-${a.id}" data-acctname="${a.id}" value="${esc(a.name)}" aria-label="账户名称">
         ${a.kind === 'credit' && !noCard() ? `<span class="note" style="padding-left:8px">信用卡：还款在信用卡页记，不算支出</span>` : `<label class="note" style="padding-left:8px">期初余额 RM <input inputmode="decimal" id="acct-open-${a.id}" data-acctopen="${a.id}" value="${a.opening}" style="width:7em;display:inline-block" aria-label="期初余额"></label>`}
       </div>
-      <b class="num">${a.kind === 'credit' && !noCard() ? '本月 ' + money(cardSpend(a.id)) : money(balance(a.id))}</b>
+      <b class="num">${a.kind === 'credit' && !noCard() ? '欠 ' + money(cardOwe(a).total) : money(balance(a.id))}</b>
     </div>`).join('')}
     <div class="addline"><input id="new-acct" placeholder="新账户，例如：Maybank" aria-label="新账户名称"><button class="btn primary" id="add-acct">添加</button></div>
     <p class="note" style="margin-bottom:0">期初余额是第一笔记录之前账户里有多少钱。</p>
@@ -2320,7 +2440,7 @@ function renderSettings() {
     <div style="display:flex;gap:8px;flex-wrap:wrap">${CONN.own ? '' : '<button class="btn" id="g-switch">换账本</button>'}<button class="btn" id="g-signout">登出</button></div></section>` : ''}
   <section class="card"><h2>数据</h2>
     <p class="note" style="margin-top:0">共 ${S.txns.size} 笔记录，存在你自己的 Google Sheet。也可以直接在 Sheet 里看和改，回到 App 会自动重新读取。</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${S.sheetUrl ? `<a class="btn" href="${esc(S.sheetUrl)}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">打开 Google Sheet</a>` : ''}<button class="btn" id="resync">重新读取</button><button class="btn" data-guide="1">新手引导</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${S.sheetUrl ? `<a class="btn" href="${esc(S.sheetUrl)}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">打开 Google Sheet</a>` : ''}<button class="btn" id="resync">重新读取</button><button class="btn" id="exp-open">导出记录</button><button class="btn" data-guide="1">新手引导</button></div>
     <p class="note" style="margin-bottom:0">App 版本：${APP_VER}${WEB ? ` · 主屏幕版${(store.get('ledger.outbox') || []).length ? ` · 还有 ${(store.get('ledger.outbox') || []).length} 项等网络同步` : ''}` : ''}</p>
   </section>`;
 }
@@ -2346,7 +2466,7 @@ function openSheet(t, preset = {}) {
   $('#overlay').hidden = false;
 }
 function catChoices() {
-  const cats = settings().cats;
+  const cats = settings().cats.filter(c => c.id !== 'claim' || claimOn());
   return draft.dir === 'in' ? cats.filter(c => !OUT_ONLY.includes(c.id)) : cats.filter(c => c.id !== 'income');
 }
 function sheetHead(title) {
@@ -2959,8 +3079,13 @@ $('#view').addEventListener('change', e => {
   else if (el.dataset.acctopen) { const v = r2(parseFloat(el.value) || 0); saveSettings({ ...s, accounts: s.accounts.map(a => a.id === el.dataset.acctopen ? { ...a, opening: v } : a) }); }
 });
 $('#view').addEventListener('click', async e => {
+  if (e.target.closest('[data-nearhide]')) { const k = e.target.closest('[data-nearkey]'); store.set('ledger.nearHide', { d: today(), k: k ? k.dataset.nearkey : '' }); render(); return; }
   const b = e.target.closest('button, .row, .dbar, .day-item'); if (!b) return;
   if (!$('#rform').hidden) return;
+  if (b.dataset.recapx) { store.set('ledger.recapSeen', b.dataset.recapx); const c = b.closest('.recap'); if (c && !calm()) await c.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 180 }).finished; render(); return; }
+  if (b.dataset.recapgo) { store.set('ledger.recapSeen', b.dataset.recapgo); S.month = b.dataset.recapgo; S.statView = 'month'; go('stats'); window.scrollTo(0, 0); return; }
+  if (b.id === 'exp-open') { showExport(); return; }
+  if (b.dataset.claimflow) { S.cat = 'claim'; S.acct = 'all'; S.q = ''; go('flow'); window.scrollTo(0, 0); return; }
   const s = settings();
   if (b.dataset.ra) {
     const id = b.dataset.id, row = rowOf(id);
@@ -3091,7 +3216,7 @@ const HAN = /[\u3400-\u9fff]/;   // 有汉字才需要翻译
 const NUMS = /[+\-−]?RM[\d,]+(?:\.\d+)?|[+\-−]?\d[\d,]*(?:\.\d+)?/g;
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WKE = { 日: 'Sun', 一: 'Mon', 二: 'Tue', 三: 'Wed', 四: 'Thu', 五: 'Fri', 六: 'Sat' };
-/*I18N*/const I18N_EN = {"首页":"Home","流水":"History","预算":"Budget","分析":"Insights","设置":"Settings","主要页面":"Main pages","记一笔":"Add expense","上个月":"Previous month","下个月":"Next month","选月份":"Pick month","上一年":"Previous year","下一年":"Next year","回到本月":"Back to this month","有记录":"has records","正在读取账本…":"Loading your ledger…","读取失败：":"Could not load: ","再试一次":"Try again","取消":"Cancel","保存":"Save","保存中…":"Saving…","删除":"Delete","修改":"Edit","确定删除？":"Delete for sure?","完成":"Done","返回":"Back","添加":"Add","加":"Add","撤销":"Undo","更新":"Update","有新版本":"New version available","跳过":"Skip","先跳过":"Skip for now","上一步":"Back","‹ 上一步":"‹ Back","下一步":"Next","‹ 返回":"‹ Back","确定":"OK","可不填":"Optional","过路费 / 交通":"Tolls / Transport","吃饭 / 饮料":"Food & Drinks","购物 / 日用品":"Shopping","朋友转账 / AA":"Friends / AA","其他":"Other","收入":"Income","充值 / 账户互转":"Top-up / Transfer","油钱":"Fuel","过路费":"Tolls","吃饭":"Food","购物":"Shopping","朋友转账":"Friends","充值":"Top-up","其他（没单独分配的分类）":"Other (categories without their own budget)","现金":"Cash","路":"T","饭":"F","买":"S","转":"A","其":"O","收":"+","充":"⇄","油":"P","今天":"Today","本月":"Month","看今天或本月":"Show today or this month","今天已花":"Spent today","今天还可以花":"Left for today","今天超出":"Over today","本月预算":"Monthly budget","已经用完":"used up","今天的额度 {0}":"Today's limit {0}","本月已花 {0}":"Month {0}","还剩 {0} 天":"{0} days left","＋ 设个月预算，就能算出每天可以花多少":"＋ Set a monthly budget to see your daily limit","设个月预算":"Set a monthly budget","这个月到现在花了":"Spent this month so far","这个月花了":"Spent this month","结余":"Net","还可以花":"Left to spend","这个月省下":"Saved this month","超出预算":"Over budget","每天约":"About","预算 {0}":"Budget {0}","已用 {0}%":"{0}% used","分类":"Categories","显示全部（{0}）":"Show all ({0})","只看前 {0} 个":"Top {0} only","显示全部":"Show all","每天约可花":"Daily","剩 {0}":"{0} left","超出 {0}":"{0} over","占 {0}%":"{0}% of total","各分类占比":"Share by category","最近":"Recent","全部流水":"See all","这个月还没有记录。点下面的 ＋ 记第一笔。":"No records this month yet. Tap ＋ below to add one.","有":"","笔分类是我猜的，点这里确认":"categories were guessed — tap to check","笔分类是我猜的":"categories were guessed","今天到期":"Due today","记下":"Record","改金额":"Edit amount","这次跳过":"Skip this time","次没处理":"not handled","每月 {0} 号":"Monthly on day {0}","每年 {0} 月 {1} 日":"Yearly on {0}/{1}","已记下":"Recorded","支出":"Expense","搜索商家、备注":"Search shop or note","搜索":"Search","全部分类":"All categories","全部账户":"All accounts","只看这些 ›":"Show only these ›","我猜的":"guessed","分类没错":"Looks right","没有符合条件的记录":"No matching records","这个月还没有记录。点下面的 ＋ 开始。":"No records this month. Tap ＋ below to start.","只搜这个月":"This month only","搜全部月份":"Search all months","全部月份找到":"Found in all months:","{0} 月找到":"Found in month {0}:","笔，支出共 {0}":"records, spent {0}","支出 {0}":"Spent {0}","收入 {0}":"Income {0}","输入这个月的预算":"Enter this month’s budget","每个月沿用同一个预算，填一次就好。":"The same budget repeats every month — set it once.","分配到各分类":"Split by category","已全部分配":"All allocated","还没分配 {0}":"{0} unallocated","还没分配":"Unallocated","已分配":"Allocated","超预算 {0}":"{0} over budget","比例":"Percent","金额":"Amount","删除这一行":"Remove this row","＋ 加一个分类":"＋ Add a category","还没有分配。点下面加一个分类。":"Nothing allocated yet. Add a category below.","已花 {0}":"Spent {0}","还剩 {0}":"{0} left","先填预算":"Set the budget first","剩 {0} 天，每天约可花":"{0} days left, daily about","超出 {0} · {1}%":"{0} over · {1}%","还剩 {0} · {1} 天":"{0} left · {1} days","已花 {0} · {1}%":"Spent {0} · {1}%","预算剩 {0}":"Budget left {0}","没单独设预算":"No budget of its own","钱花在哪":"Where it went","每天支出":"Daily spending","虚线是日均。点柱子看那天的每一笔。":"Dashed line = daily average. Tap a bar to see that day.","日均 {0}":"Daily avg {0}","平日 vs 周末":"Weekdays vs weekends","平日（{0} 天）":"Weekdays ({0} days)","周末（{0} 天）":"Weekends ({0} days)","周末每天比平日多花约 {0}%。":"Weekends cost about {0}% more per day.","平日每天比周末多花约 {0}%。":"Weekdays cost about {0}% more per day.","按账户":"By account","朋友往来":"Friends","按人算的净额。“付”是你转出去比收回来多。":"Net per person. “Paid” means you sent more than you got back.","最大的 {0} 笔":"Top {0} expenses","比上个月 · 对预算":"vs last month · vs budget","每个月一览":"Month by month","全年":"Year","每个月支出":"Monthly spending","月均 {0}":"Monthly avg {0}","全年钱花在哪":"Where it went this year","全年最大的 {0} 笔":"Top {0} of the year","每月平均":"Monthly average","合计":"Total","{0} 年支出":"{0} spending","{0} 年":"{0}","这天没有支出。":"No spending this day.","这一年还没有支出。":"No spending this year yet.","跟上月一样":"Same as last month","{0} 笔":"{0} records","{0} 笔 · 收入 {1}":"{0} records · income {1}","笔":"records","付":"Paid","收 {0}":"Got {0}","不计入收支":"Not counted","新分类名称，例如：油钱":"New category, e.g. Parking","新分类名称":"New category name","分类名称":"Category name","删除分类后，里面的记录会移到“其他”。充值、银行转去 TNG 这种只是换个口袋的钱，勾“不计入收支”。":"Deleting a category moves its records to “Other”. Tick “Not counted” for money that only moves between your own accounts, like top-ups.","账户":"Accounts","账户名称":"Account name","期初余额 RM":"Opening balance RM","期初余额":"Opening balance","新账户，例如：Maybank":"New account, e.g. Maybank","新账户名称":"New account name","期初余额是第一笔记录之前账户里有多少钱。":"Opening balance = money in the account before your first record.","本月 {0}":"This month {0}","信用卡：还款在信用卡页记，不算支出":"Credit card: record payments on the card page (not counted as spending)","固定开销":"Recurring","到期时首页会问你":"Home asks you when due","＋ 加固定开销":"＋ Add recurring","还没有。像电话费、订阅、保险、停车月票，加进来就不会忘记记。":"None yet. Add phone bills, subscriptions, insurance, parking passes — never forget to record them.","语言 Language":"Language","语言":"Language","外观":"Appearance","跟随手机":"System","浅色":"Light","深色":"Dark","信用卡":"Credit card","长按 ＋ 一划记账":"Hold ＋ and swipe","音效":"Sounds","长按底部的 ＋ 不放，往上划：内圈选账户，外圈选分类，放手就去输入金额。划回中间的 ✕ 放手是取消。长按一笔记录可以修改或删除。音效走手机的媒体音量，静音模式也会响，不想要就关掉。":"Hold the ＋ button and swipe up: inner ring picks the account, outer ring the category; let go to enter the amount. Slide back to ✕ to cancel. Long-press a record to edit or delete it. Sounds use media volume and play even in silent mode — turn them off here if you like.","数据":"Data","共 {0} 笔记录，存在你自己的 Google Sheet。也可以直接在 Sheet 里看和改，回到 App 会自动重新读取。":"{0} records, stored in your own Google Sheet. You can view and edit them there; the app reloads when you come back.","打开 Google Sheet":"Open Google Sheet","重新读取":"Reload","新手引导":"Setup guide","颜色 {0}":"Colour {0}","App 版本：{0}":"App version: {0}","主屏幕版":"Home-screen app","还有 {0} 项等网络同步":"{0} items waiting to sync","要先更新 Apps Script 里的 Code 才能用这个功能。":"Update the Code in Apps Script to use this.","输入金额":"Enter amount","选分类":"Pick a category","点一下就进下一步":"Tap one to continue","补细节（可不填）":"Details (optional)","补细节":"Details","编辑记录":"Edit record","商家 / 说明":"Shop / note","可不填，例如：Restoran Kem Leng":"Optional, e.g. Restoran Kem Leng","日期":"Date","备注":"Note","原始记录：":"Original: ","全部清除":"Clear","减":"Minus","小数点":"Decimal point","第 {0} 步，共 {1} 步":"Step {0} of {1}","同一商家的另外 {0} 笔也改成这个分类":"Also change the other {0} records from this shop","总数要大于 0":"Total must be more than 0","先输入金额":"Enter an amount first","先选分类":"Pick a category first","记好了":"Saved","已保存":"Saved","已删除":"Deleted","已恢复":"Restored","已撤销":"Undone","（没网络，有网络会自动同步）":" (offline — will sync later)","已保存，另外 {0} 笔也改了":"Saved, {0} more records changed too","没存上：":"Not saved: ","删除失败：":"Delete failed: ","同步失败：":"Sync failed: ","账本还在读取":"Still loading","设置没存上：":"Settings not saved: ","预算已保存":"Budget saved","分类已添加":"Category added","账户已添加":"Account added","已删除（以前记下的账不会删）":"Deleted (past records stay)","音效已打开":"Sounds on","音效已关掉":"Sounds off","已重新读取":"Reloaded","没有网络，先存在手机里，有网络会自动同步":"Offline — saved on this phone, will sync later","没有网络，显示的是上次的资料":"Offline — showing your last data","没有网络":"No connection","往上划":"Swipe up","放手去输入金额":"Let go to enter the amount","放手取消":"Let go to cancel","往上划选账户和分类":"Swipe up to pick account and category","滑到外圈的分类，放手":"Slide to a category, let go","外圈选分类":"outer ring: category","加固定开销":"Add recurring","修改固定开销":"Edit recurring","名称":"Name","例如：Maxis 月费、Netflix、保险":"e.g. Maxis, Netflix, insurance","金额（每次）":"Amount (each time)","从哪个账户":"From account","多久一次":"How often","每月":"Monthly","每周":"Weekly","每年":"Yearly","每月几号":"Day of month","星期几":"Day of week","哪一天":"Which day","下次到期：":"Next due: ","先填名称":"Enter a name first","先填金额":"Enter an amount first","没有这一天的月份会算在月底。":"Months without this day use the last day.","到期那天首页会出现提醒，按「记下」才会记账。":"On the due day Home shows a reminder; it is only recorded when you tap “Record”.","下次 {0} 月 {1} 日":"next {0}/{1}","已保存，下次 {0}":"Saved, next {0}","欢迎使用记账":"Welcome to Ledger","先选你平常会花钱的分类。之后随时可以在「设置」里改。":"Pick the categories you usually spend on. You can change them any time in Settings.","自己加一个，例如：健身":"Add your own, e.g. Gym","自己加分类":"Add your own category","每个月大概想花多少？":"How much do you want to spend each month?","填了预算，首页就能算出「今天还可以花多少」。不想设可以先跳过。":"With a budget, Home can show how much you can still spend today. You can skip this.","例如：1500":"e.g. 1500","每月预算":"Monthly budget","你最常用哪里付钱？":"Where do you usually pay from?","现金、TNG、银行卡都可以，之后还能再加。":"Cash, e-wallet or bank card — you can add more later.","例如：现金、TNG eWallet":"e.g. Cash, TNG eWallet","现在里面有多少钱（可不填）":"Current balance (optional)","开始记账":"Start","设置好了，按下面的 ＋ 记第一笔吧":"All set — tap ＋ below to add your first expense","停车":"Parking","咖啡":"Coffee","网购":"Online shopping","房租":"Rent","水电":"Utilities","话费":"Phone bill","孩子":"Kids","宠物":"Pets","保险":"Insurance","娱乐":"Fun","旅行":"Travel","连接你的账本":"Connect your ledger","第一次用要连接 Google Sheet。请用我给你的那条链接打开，或把整条链接贴在下面。":"First time: connect to your Google Sheet. Open the link you were given, or paste the whole link below.","贴上链接":"Paste link","连接链接":"Connection link","连接":"Connect","链接不完整，要包含 # 后面的部分":"Link is incomplete — it must include the part after #","链接不对，请再检查一下":"That link doesn’t look right","还没连接账本":"Not connected yet","这是 Google Sheet 的网址，不是连接链接。按下面「用 Google 登录」，再选这个 Sheet 就可以。":"That’s a Google Sheet address, not a connection link. Tap “Sign in with Google” below, then choose this Sheet.","这是 Apps Script 的网址，少了连接密码。要贴完整的连接链接（github.io 开头）":"That’s an Apps Script address without the key. Paste the full connection link (starting with github.io).","出错了":"Something went wrong","连不上 Google 的账本（没有网络，或部署的「谁可以访问」不是「任何人」）":"Can’t reach your Google ledger (offline, or the deployment isn’t set to “Anyone”)","几个小技巧":"A few tips","随时可以在「设置 → 新手引导」再看一次。":"You can see these again any time in Settings → Setup guide.","长按 ＋ 往上划":"Hold ＋ and swipe up","出现半圆：内圈选账户，外圈选分类，放手就去输入金额。":"A half circle appears: inner ring picks the account, outer ring the category. Let go to enter the amount.","「最近」往左滑一笔":"Swipe a recent record left","出现「修改」和「删除」，滑到底直接删除。":"Shows Edit and Delete. Swipe all the way to delete.","长按一笔记录":"Long-press a record","跳出小选单，可以修改或删除。":"A small menu pops up to edit or delete it.","左右滑动画面":"Swipe left or right","换页：首页、流水、预算、分析。":"Switch pages: Home, History, Budget, Insights.","记账":"Ledger","用 Google 登录":"Sign in with Google","‹ 用 Google 登录":"‹ Sign in with Google","隐私政策":"Privacy policy","我有连接链接":"I have a connection link","简单好用的记账 App。记录存在你自己的 Google Drive，只有你看得到。":"A simple expense tracker. Your records live in your own Google Drive — only you can see them.","登录后可以选你原本在用的记账 Google Sheet，或新建一个。":"After signing in, choose the ledger Sheet you already use, or create a new one. ","选一个账本":"Choose a ledger","已登录":"Signed in as","账本：":"Ledger: ","用我原本的账本":"Use my existing ledger","选你以前在用的那个记账 Google Sheet，以前的记录都在":"Pick the Google Sheet you already use — all your records come with it","新建一个账本":"Create a new ledger","在你的 Google Drive 建一个新的「记账」Sheet":"Makes a new “Ledger” Sheet in your Google Drive","换一个 Google 帐号":"Use another Google account","要重新登录":"Please sign in again","Google 登录过期了。按下面重新登录，你的记录都还在。":"Your Google sign-in has expired. Sign in again below — your records are safe.","正在打开你的 Google Drive…":"Opening your Google Drive…","正在建立账本…":"Creating your ledger…","正在登录…":"Signing in…","Google 帐号":"Google account","关闭":"Close","现在是用连接链接打开的。改用 Google 登录后，以后换手机只要登录就好。":"You opened this with a connection link. Switch to Google sign-in and a new phone only needs you to sign in.","改用 Google 登录":"Switch to Google sign-in","还有资料没同步，等有网络同步好再换":"Some records haven’t synced yet — switch after they sync","电脑上的 Apps Script 还要更新成新的 Code，才能用 Google 登录":"Update the Code in Apps Script first to use Google sign-in","或者贴上旧账本的 Google Sheet 链接":"Or paste the link of your old ledger Sheet","旧账本的链接":"Old ledger link","打开":"Open","这不是 Google Sheet 的链接。请在电脑或手机打开你的记账 Sheet，复制网址贴在这里":"That isn’t a Google Sheet link. Open your ledger Sheet, copy its address and paste it here.","正在打开账本…":"Opening your ledger…","请在 Google 的视窗按「选择」，允许 App 打开这个账本":"In the Google window, tap “Select” to let the app open this ledger","换账本":"Switch ledger","登出":"Sign out","还有 {0} 项没同步，再按一次就会丢掉":"{0} items not synced yet — tap again to discard them","Google 登录过期了，先存在手机里":"Google sign-in expired — saved on this phone for now","重新登录":"Sign in again","重新登录 ›":"Sign in again ›","Google 登录过期了，还有 {0} 项没同步":"Google sign-in expired, {0} items not synced","Google 登录过期了":"Google sign-in expired","Google 登录没有成功，请再试一次":"Google sign-in didn’t work — please try again","选你原本记账的 Google Sheet":"Pick your ledger Google Sheet","这个 Sheet 不是记账的账本（找不到「交易」分页）":"This Sheet isn’t a ledger (no “交易” tab)","打不开这个 Google Sheet（可能被删除了，或要重新选一次）":"Can’t open this Google Sheet (it may be deleted — try choosing it again)","打不开 Google 的选择器，请检查网络":"Couldn’t open the Google picker — check your connection","连不上 Google":"Can’t reach Google","还没选账本":"No ledger chosen yet","信用卡设定":"Card settings","额度":"Credit limit","年利率（看结单）":"Interest rate (see statement)","卡数（主卡算最低还款用）":"Number of cards","免息期":"Interest-free","最低还款":"Minimum payment","迟还费":"Late fee","利率":"Interest","最迟还款日":"Payment due","新结单":"New statement","＋ 新结单":"＋ New statement","结单日":"Statement date","结单金额（全额）":"Statement amount (full)","修改结单":"Edit statement","结单记录":"Statements","结单已保存":"Statement saved","已删除结单":"Statement deleted","还了全额":"Paid in full","还了剩下":"Paid the rest","还了最低":"Paid minimum","其他金额":"Other amount","还了多少":"Amount paid","撤销还款记录":"Undo payment records","已还清":"Paid off","这期已经还清了":"This statement is already paid","已还清，日历提醒已关掉":"Paid off — calendar reminder turned off","已撤销还款":"Payment undone","还没有结单。结单出来后按下面输入金额，截止日会自动算。":"No statement yet. When it arrives, enter the amount below; the due date is calculated for you.","还没有信用卡账户。到设置里加一个账户，类型选信用卡。":"No credit card account yet.","全额（还清不会有利息）":"Full amount (no interest if paid)","已还最低":"Minimum paid","已过截止日":"Past due","下一期（预估）":"Next statement (estimate)","预计最迟还款日":"Expected due date","就是今天":"Today","规则":"Rules","张":"cards","结单日起 {0} 天，全额还清才免息":"{0} days from statement; only interest-free if paid in full","欠款 {0}% 或 {1}，取较高（每张卡分开算）":"{0}% of balance or {1}, whichever is higher (per card)","没还最低：{0}%，最低 {1}，最高 {2}":"Minimum not paid: {0}%, min {1}, max {2}","{0} 个月都准时 {1}% · {2}/{3} 个月 {4}% · 其他 {5}%":"{0} months on time {1}% · {2}/{3} months {4}% · otherwise {5}%","（自动 +{0} 天）":"(auto +{0} days)","（自动算，结单上写的为准）":"(auto — follow your statement)","最低 {0}":"min {0}","至少要还":"Pay at least","。到期那天首页会出现提醒，按「记下」才会记账。":". On the due day Home reminds you; it is only recorded when you tap “Record”.","。到期那天首页会出现提醒，按「记下」才会记账。没有这一天的月份会算在月底。":". On the due day Home reminds you; it is only recorded when you tap “Record”. Months without this day use the last day.","{0} 号":"Day {0}","{0} 天，平均每天 {1}":"{0} days, {1}/day avg","每天约 {0}":"About {0}/day","结单":"Statement","上个月的资料如果不完整，比较只能参考。":"If last month’s data is incomplete, treat this as a rough guide.","（自动 {0} 天）":"(auto {0} days)","＋":"＋","－":"－","⌫":"⌫"};/*I18N_END*/   // 句子 → 英文（数字用 {0} {1} 代替；内容来自 i18n/en.py）
+/*I18N*/const I18N_EN = {"首页":"Home","流水":"History","预算":"Budget","分析":"Insights","设置":"Settings","主要页面":"Main pages","记一笔":"Add expense","上个月":"Previous month","下个月":"Next month","选月份":"Pick month","上一年":"Previous year","下一年":"Next year","回到本月":"Back to this month","有记录":"has records","正在读取账本…":"Loading your ledger…","读取失败：":"Could not load: ","再试一次":"Try again","取消":"Cancel","保存":"Save","保存中…":"Saving…","删除":"Delete","修改":"Edit","确定删除？":"Delete for sure?","完成":"Done","返回":"Back","添加":"Add","加":"Add","撤销":"Undo","更新":"Update","有新版本":"New version available","跳过":"Skip","先跳过":"Skip for now","上一步":"Back","‹ 上一步":"‹ Back","下一步":"Next","‹ 返回":"‹ Back","确定":"OK","可不填":"Optional","过路费 / 交通":"Tolls / Transport","吃饭 / 饮料":"Food & Drinks","购物 / 日用品":"Shopping","朋友转账 / AA":"Friends / AA","其他":"Other","收入":"Income","充值 / 账户互转":"Top-up / Transfer","油钱":"Fuel","过路费":"Tolls","吃饭":"Food","购物":"Shopping","朋友转账":"Friends","充值":"Top-up","其他（没单独分配的分类）":"Other (categories without their own budget)","现金":"Cash","路":"T","饭":"F","买":"S","转":"A","其":"O","收":"+","充":"⇄","油":"P","今天":"Today","本月":"Month","看今天或本月":"Show today or this month","今天已花":"Spent today","今天还可以花":"Left for today","今天超出":"Over today","本月预算":"Monthly budget","已经用完":"used up","今天的额度 {0}":"Today's limit {0}","本月已花 {0}":"Month {0}","还剩 {0} 天":"{0} days left","＋ 设个月预算，就能算出每天可以花多少":"＋ Set a monthly budget to see your daily limit","设个月预算":"Set a monthly budget","这个月到现在花了":"Spent this month so far","这个月花了":"Spent this month","结余":"Net","还可以花":"Left to spend","这个月省下":"Saved this month","超出预算":"Over budget","每天约":"About","预算 {0}":"Budget {0}","已用 {0}%":"{0}% used","分类":"Categories","显示全部（{0}）":"Show all ({0})","只看前 {0} 个":"Top {0} only","显示全部":"Show all","每天约可花":"Daily","剩 {0}":"{0} left","超出 {0}":"{0} over","占 {0}%":"{0}% of total","各分类占比":"Share by category","最近":"Recent","全部流水":"See all","这个月还没有记录。点下面的 ＋ 记第一笔。":"No records this month yet. Tap ＋ below to add one.","有":"","笔分类是我猜的，点这里确认":"categories were guessed — tap to check","笔分类是我猜的":"categories were guessed","今天到期":"Due today","记下":"Record","改金额":"Edit amount","这次跳过":"Skip this time","次没处理":"not handled","每月 {0} 号":"Monthly on day {0}","每年 {0} 月 {1} 日":"Yearly on {0}/{1}","已记下":"Recorded","支出":"Expense","搜索商家、备注":"Search shop or note","搜索":"Search","全部分类":"All categories","全部账户":"All accounts","只看这些 ›":"Show only these ›","我猜的":"guessed","分类没错":"Looks right","没有符合条件的记录":"No matching records","这个月还没有记录。点下面的 ＋ 开始。":"No records this month. Tap ＋ below to start.","只搜这个月":"This month only","搜全部月份":"Search all months","全部月份找到":"Found in all months:","{0} 月找到":"Found in month {0}:","笔，支出共 {0}":"records, spent {0}","支出 {0}":"Spent {0}","收入 {0}":"Income {0}","输入这个月的预算":"Enter this month’s budget","每个月沿用同一个预算，填一次就好。":"The same budget repeats every month — set it once.","分配到各分类":"Split by category","已全部分配":"All allocated","还没分配 {0}":"{0} unallocated","还没分配":"Unallocated","已分配":"Allocated","超预算 {0}":"{0} over budget","比例":"Percent","金额":"Amount","删除这一行":"Remove this row","＋ 加一个分类":"＋ Add a category","还没有分配。点下面加一个分类。":"Nothing allocated yet. Add a category below.","已花 {0}":"Spent {0}","还剩 {0}":"{0} left","先填预算":"Set the budget first","剩 {0} 天，每天约可花":"{0} days left, daily about","超出 {0} · {1}%":"{0} over · {1}%","还剩 {0} · {1} 天":"{0} left · {1} days","已花 {0} · {1}%":"Spent {0} · {1}%","预算剩 {0}":"Budget left {0}","没单独设预算":"No budget of its own","钱花在哪":"Where it went","每天支出":"Daily spending","虚线是日均。点柱子看那天的每一笔。":"Dashed line = daily average. Tap a bar to see that day.","日均 {0}":"Daily avg {0}","平日 vs 周末":"Weekdays vs weekends","平日（{0} 天）":"Weekdays ({0} days)","周末（{0} 天）":"Weekends ({0} days)","周末每天比平日多花约 {0}%。":"Weekends cost about {0}% more per day.","平日每天比周末多花约 {0}%。":"Weekdays cost about {0}% more per day.","按账户":"By account","朋友往来":"Friends","按人算的净额。“付”是你转出去比收回来多。":"Net per person. “Paid” means you sent more than you got back.","最大的 {0} 笔":"Top {0} expenses","比上个月 · 对预算":"vs last month · vs budget","每个月一览":"Month by month","全年":"Year","每个月支出":"Monthly spending","月均 {0}":"Monthly avg {0}","全年钱花在哪":"Where it went this year","全年最大的 {0} 笔":"Top {0} of the year","每月平均":"Monthly average","合计":"Total","{0} 年支出":"{0} spending","{0} 年":"{0}","这天没有支出。":"No spending this day.","这一年还没有支出。":"No spending this year yet.","跟上月一样":"Same as last month","{0} 笔":"{0} records","{0} 笔 · 收入 {1}":"{0} records · income {1}","笔":"records","付":"Paid","收 {0}":"Got {0}","不计入收支":"Not counted","新分类名称，例如：油钱":"New category, e.g. Parking","新分类名称":"New category name","分类名称":"Category name","删除分类后，里面的记录会移到“其他”。充值、银行转去 TNG 这种只是换个口袋的钱，勾“不计入收支”。":"Deleting a category moves its records to “Other”. Tick “Not counted” for money that only moves between your own accounts, like top-ups.","账户":"Accounts","账户名称":"Account name","期初余额 RM":"Opening balance RM","期初余额":"Opening balance","新账户，例如：Maybank":"New account, e.g. Maybank","新账户名称":"New account name","期初余额是第一笔记录之前账户里有多少钱。":"Opening balance = money in the account before your first record.","本月 {0}":"This month {0}","信用卡：还款在信用卡页记，不算支出":"Credit card: record payments on the card page (not counted as spending)","固定开销":"Recurring","到期时首页会问你":"Home asks you when due","＋ 加固定开销":"＋ Add recurring","还没有。像电话费、订阅、保险、停车月票，加进来就不会忘记记。":"None yet. Add phone bills, subscriptions, insurance, parking passes — never forget to record them.","语言 Language":"Language","语言":"Language","外观":"Appearance","跟随手机":"System","浅色":"Light","深色":"Dark","信用卡":"Credit card","长按 ＋ 一划记账":"Hold ＋ and swipe","音效":"Sounds","长按底部的 ＋ 不放，往上划：内圈选账户，外圈选分类，放手就去输入金额。划回中间的 ✕ 放手是取消。长按一笔记录可以修改或删除。音效走手机的媒体音量，静音模式也会响，不想要就关掉。":"Hold the ＋ button and swipe up: inner ring picks the account, outer ring the category; let go to enter the amount. Slide back to ✕ to cancel. Long-press a record to edit or delete it. Sounds use media volume and play even in silent mode — turn them off here if you like.","数据":"Data","共 {0} 笔记录，存在你自己的 Google Sheet。也可以直接在 Sheet 里看和改，回到 App 会自动重新读取。":"{0} records, stored in your own Google Sheet. You can view and edit them there; the app reloads when you come back.","打开 Google Sheet":"Open Google Sheet","重新读取":"Reload","新手引导":"Setup guide","颜色 {0}":"Colour {0}","App 版本：{0}":"App version: {0}","主屏幕版":"Home-screen app","还有 {0} 项等网络同步":"{0} items waiting to sync","要先更新 Apps Script 里的 Code 才能用这个功能。":"Update the Code in Apps Script to use this.","输入金额":"Enter amount","选分类":"Pick a category","点一下就进下一步":"Tap one to continue","补细节（可不填）":"Details (optional)","补细节":"Details","编辑记录":"Edit record","商家 / 说明":"Shop / note","可不填，例如：Restoran Kem Leng":"Optional, e.g. Restoran Kem Leng","日期":"Date","备注":"Note","原始记录：":"Original: ","全部清除":"Clear","减":"Minus","小数点":"Decimal point","第 {0} 步，共 {1} 步":"Step {0} of {1}","同一商家的另外 {0} 笔也改成这个分类":"Also change the other {0} records from this shop","总数要大于 0":"Total must be more than 0","先输入金额":"Enter an amount first","先选分类":"Pick a category first","记好了":"Saved","已保存":"Saved","已删除":"Deleted","已恢复":"Restored","已撤销":"Undone","（没网络，有网络会自动同步）":" (offline — will sync later)","已保存，另外 {0} 笔也改了":"Saved, {0} more records changed too","没存上：":"Not saved: ","删除失败：":"Delete failed: ","同步失败：":"Sync failed: ","账本还在读取":"Still loading","设置没存上：":"Settings not saved: ","预算已保存":"Budget saved","分类已添加":"Category added","账户已添加":"Account added","已删除（以前记下的账不会删）":"Deleted (past records stay)","音效已打开":"Sounds on","音效已关掉":"Sounds off","已重新读取":"Reloaded","没有网络，先存在手机里，有网络会自动同步":"Offline — saved on this phone, will sync later","没有网络，显示的是上次的资料":"Offline — showing your last data","没有网络":"No connection","往上划":"Swipe up","放手去输入金额":"Let go to enter the amount","放手取消":"Let go to cancel","往上划选账户和分类":"Swipe up to pick account and category","滑到外圈的分类，放手":"Slide to a category, let go","外圈选分类":"outer ring: category","加固定开销":"Add recurring","修改固定开销":"Edit recurring","名称":"Name","例如：Maxis 月费、Netflix、保险":"e.g. Maxis, Netflix, insurance","金额（每次）":"Amount (each time)","从哪个账户":"From account","多久一次":"How often","每月":"Monthly","每周":"Weekly","每年":"Yearly","每月几号":"Day of month","星期几":"Day of week","哪一天":"Which day","下次到期：":"Next due: ","先填名称":"Enter a name first","先填金额":"Enter an amount first","没有这一天的月份会算在月底。":"Months without this day use the last day.","到期那天首页会出现提醒，按「记下」才会记账。":"On the due day Home shows a reminder; it is only recorded when you tap “Record”.","下次 {0} 月 {1} 日":"next {0}/{1}","已保存，下次 {0}":"Saved, next {0}","欢迎使用记账":"Welcome to Ledger","先选你平常会花钱的分类。之后随时可以在「设置」里改。":"Pick the categories you usually spend on. You can change them any time in Settings.","自己加一个，例如：健身":"Add your own, e.g. Gym","自己加分类":"Add your own category","每个月大概想花多少？":"How much do you want to spend each month?","填了预算，首页就能算出「今天还可以花多少」。不想设可以先跳过。":"With a budget, Home can show how much you can still spend today. You can skip this.","例如：1500":"e.g. 1500","每月预算":"Monthly budget","你最常用哪里付钱？":"Where do you usually pay from?","现金、TNG、银行卡都可以，之后还能再加。":"Cash, e-wallet or bank card — you can add more later.","例如：现金、TNG eWallet":"e.g. Cash, TNG eWallet","现在里面有多少钱（可不填）":"Current balance (optional)","开始记账":"Start","设置好了，按下面的 ＋ 记第一笔吧":"All set — tap ＋ below to add your first expense","停车":"Parking","咖啡":"Coffee","网购":"Online shopping","房租":"Rent","水电":"Utilities","话费":"Phone bill","孩子":"Kids","宠物":"Pets","保险":"Insurance","娱乐":"Fun","旅行":"Travel","连接你的账本":"Connect your ledger","第一次用要连接 Google Sheet。请用我给你的那条链接打开，或把整条链接贴在下面。":"First time: connect to your Google Sheet. Open the link you were given, or paste the whole link below.","贴上链接":"Paste link","连接链接":"Connection link","连接":"Connect","链接不完整，要包含 # 后面的部分":"Link is incomplete — it must include the part after #","链接不对，请再检查一下":"That link doesn’t look right","还没连接账本":"Not connected yet","这是 Google Sheet 的网址，不是连接链接。按下面「用 Google 登录」，再选这个 Sheet 就可以。":"That’s a Google Sheet address, not a connection link. Tap “Sign in with Google” below, then choose this Sheet.","这是 Apps Script 的网址，少了连接密码。要贴完整的连接链接（github.io 开头）":"That’s an Apps Script address without the key. Paste the full connection link (starting with github.io).","出错了":"Something went wrong","连不上 Google 的账本（没有网络，或部署的「谁可以访问」不是「任何人」）":"Can’t reach your Google ledger (offline, or the deployment isn’t set to “Anyone”)","几个小技巧":"A few tips","随时可以在「设置 → 新手引导」再看一次。":"You can see these again any time in Settings → Setup guide.","长按 ＋ 往上划":"Hold ＋ and swipe up","出现半圆：内圈选账户，外圈选分类，放手就去输入金额。":"A half circle appears: inner ring picks the account, outer ring the category. Let go to enter the amount.","「最近」往左滑一笔":"Swipe a recent record left","出现「修改」和「删除」，滑到底直接删除。":"Shows Edit and Delete. Swipe all the way to delete.","长按一笔记录":"Long-press a record","跳出小选单，可以修改或删除。":"A small menu pops up to edit or delete it.","左右滑动画面":"Swipe left or right","换页：首页、流水、预算、分析。":"Switch pages: Home, History, Budget, Insights.","有什么新功能":"What’s new","新功能":"What’s new","知道了":"Got it","用信用卡付、之后可以报销的花费，分类选「报销」：不算你的个人开销，但照样算信用卡欠款。拿回钱时记一笔「收入 · 报销」。":"For costs you pay by card and get reimbursed later, pick “Reimbursable”: not counted as your spending, but still counted in what you owe on the card. When you’re paid back, record Income · Reimbursable.","信用卡：现在总共欠多少":"Credit card: total owed","信用卡页最上面显示欠款总数，分成「这期要还」和「结单后新刷」，还有待报销金额。":"The card page now shows your total owed, split into this statement and new spending, plus what’s still to be reimbursed.","快超支提醒":"Budget alerts","某个分类或整个月预算用到 80%，记账时会提醒你，首页那一格也会变橙色。":"When a category or your monthly budget reaches 80%, you get a heads-up and the tile turns orange.","月初小结":"Monthly recap","每个月 1–7 号，首页会显示上个月花了多少、和前一个月比、花最多的分类。":"From the 1st to the 7th, Home shows last month’s total, how it compares and your top categories.","设置 → 数据 → 导出记录：可以用 Email 发送，或下载成 Excel 可以打开的档案。":"Settings → Data → Export records: send by email or download a file that opens in Excel.","报销":"Reimbursable","待报销（还没拿回）":"To be reimbursed","报销：不算花费；用信用卡付的照样算欠款。拿回钱时记一笔「收入 · 报销」":"Reimbursable: not your spending; card payments still count as owed. When you get paid back, record Income · Reimbursable.","现在总共欠":"Total owed now","这期要还":"Due this statement","结单后新刷":"New since statement","下期结单才要还":"Due on next statement","已还清":"Paid off","{0}前":"by {0}","额度 {0} · 还可以刷 {0}":"Limit {0} · {0} available","还要还（还清免利息）":"Still to pay (no interest if cleared)","最低还要还":"Minimum still due","结单 {0} · 已还 {0}":"Statement {0} · Paid {0}","最低 {0}":"min {0}","已还够最低 ✓":"Minimum paid ✓","欠 {0}":"Owe {0}","快用完了：":"Almost used up: ","今天不再提醒":"Hide for today","花了":"Spent","省下 {0}":"Saved {0}","超出预算 {0}":"Over budget by {0}","看详情 ›":"Details ›","共 {0} 笔":"{0} records","共 {0} 笔 · 收入 {0}":"{0} records · Income {0}","导出记录":"Export records","今年":"This year","全部":"All","用 Email 发送":"Send by email","下载到手机":"Download","范围":"Range","共 {0} 笔 · CSV 档案，Excel 和 Google Sheet 都可以打开":"{0} records · CSV file, opens in Excel and Google Sheets","按「用 Email 发送」会打开分享选单，选 Gmail 或电邮，档案会自动附上。":"“Send by email” opens the share menu — pick Gmail or Mail and the file is attached for you.","这个浏览器不能直接附档：会先下载档案，再打开电邮，把下载的档案附上就可以。":"This browser can’t attach files directly: it downloads the file first, then opens your email — just attach the downloaded file.","附件是刚下载的记录档案：":"The attachment is the records file just downloaded: ","收/支":"In/Out","金额 (RM)":"Amount (RM)","说明":"Description","记账":"Ledger","用 Google 登录":"Sign in with Google","‹ 用 Google 登录":"‹ Sign in with Google","隐私政策":"Privacy policy","我有连接链接":"I have a connection link","简单好用的记账 App。记录存在你自己的 Google Drive，只有你看得到。":"A simple expense tracker. Your records live in your own Google Drive — only you can see them.","登录后可以选你原本在用的记账 Google Sheet，或新建一个。":"After signing in, choose the ledger Sheet you already use, or create a new one. ","选一个账本":"Choose a ledger","已登录":"Signed in as","账本：":"Ledger: ","用我原本的账本":"Use my existing ledger","选你以前在用的那个记账 Google Sheet，以前的记录都在":"Pick the Google Sheet you already use — all your records come with it","新建一个账本":"Create a new ledger","在你的 Google Drive 建一个新的「记账」Sheet":"Makes a new “Ledger” Sheet in your Google Drive","换一个 Google 帐号":"Use another Google account","要重新登录":"Please sign in again","Google 登录过期了。按下面重新登录，你的记录都还在。":"Your Google sign-in has expired. Sign in again below — your records are safe.","正在打开你的 Google Drive…":"Opening your Google Drive…","正在建立账本…":"Creating your ledger…","正在登录…":"Signing in…","Google 帐号":"Google account","Apps Script 还没允许新的权限：打开 Apps Script，上面选 authorizeLogin，按「执行」，全部允许，再部署成 New version":"Apps Script needs a new permission: open Apps Script, choose authorizeLogin, press Run, allow everything, then deploy a New version","关闭":"Close","现在是用连接链接打开的。改用 Google 登录后，以后换手机只要登录就好。":"You opened this with a connection link. Switch to Google sign-in and a new phone only needs you to sign in.","改用 Google 登录":"Switch to Google sign-in","还有资料没同步，等有网络同步好再换":"Some records haven’t synced yet — switch after they sync","电脑上的 Apps Script 还要更新成新的 Code，才能用 Google 登录":"Update the Code in Apps Script first to use Google sign-in","或者贴上旧账本的 Google Sheet 链接":"Or paste the link of your old ledger Sheet","旧账本的链接":"Old ledger link","打开":"Open","这不是 Google Sheet 的链接。请在电脑或手机打开你的记账 Sheet，复制网址贴在这里":"That isn’t a Google Sheet link. Open your ledger Sheet, copy its address and paste it here.","正在打开账本…":"Opening your ledger…","请在 Google 的视窗按「选择」，允许 App 打开这个账本":"In the Google window, tap “Select” to let the app open this ledger","换账本":"Switch ledger","登出":"Sign out","还有 {0} 项没同步，再按一次就会丢掉":"{0} items not synced yet — tap again to discard them","Google 登录过期了，先存在手机里":"Google sign-in expired — saved on this phone for now","重新登录":"Sign in again","重新登录 ›":"Sign in again ›","Google 登录过期了，还有 {0} 项没同步":"Google sign-in expired, {0} items not synced","Google 登录过期了":"Google sign-in expired","Google 登录没有成功，请再试一次":"Google sign-in didn’t work — please try again","选你原本记账的 Google Sheet":"Pick your ledger Google Sheet","这个 Sheet 不是记账的账本（找不到「交易」分页）":"This Sheet isn’t a ledger (no “交易” tab)","打不开这个 Google Sheet（可能被删除了，或要重新选一次）":"Can’t open this Google Sheet (it may be deleted — try choosing it again)","打不开 Google 的选择器，请检查网络":"Couldn’t open the Google picker — check your connection","连不上 Google":"Can’t reach Google","还没选账本":"No ledger chosen yet","信用卡设定":"Card settings","额度":"Credit limit","年利率（看结单）":"Interest rate (see statement)","卡数（主卡算最低还款用）":"Number of cards","免息期":"Interest-free","最低还款":"Minimum payment","迟还费":"Late fee","利率":"Interest","最迟还款日":"Payment due","新结单":"New statement","＋ 新结单":"＋ New statement","结单日":"Statement date","结单金额（全额）":"Statement amount (full)","修改结单":"Edit statement","结单记录":"Statements","结单已保存":"Statement saved","已删除结单":"Statement deleted","还了全额":"Paid in full","还了剩下":"Paid the rest","还了最低":"Paid minimum","其他金额":"Other amount","还了多少":"Amount paid","撤销还款记录":"Undo payment records","这期已经还清了":"This statement is already paid","已还清，日历提醒已关掉":"Paid off — calendar reminder turned off","已撤销还款":"Payment undone","还没有结单。结单出来后按下面输入金额，截止日会自动算。":"No statement yet. When it arrives, enter the amount below; the due date is calculated for you.","还没有信用卡账户。到设置里加一个账户，类型选信用卡。":"No credit card account yet.","全额（还清不会有利息）":"Full amount (no interest if paid)","已还最低":"Minimum paid","已过截止日":"Past due","下一期（预估）":"Next statement (estimate)","预计最迟还款日":"Expected due date","就是今天":"Today","规则":"Rules","张":"cards","结单日起 {0} 天，全额还清才免息":"{0} days from statement; only interest-free if paid in full","欠款 {0}% 或 {1}，取较高（每张卡分开算）":"{0}% of balance or {1}, whichever is higher (per card)","没还最低：{0}%，最低 {1}，最高 {2}":"Minimum not paid: {0}%, min {1}, max {2}","{0} 个月都准时 {1}% · {2}/{3} 个月 {4}% · 其他 {5}%":"{0} months on time {1}% · {2}/{3} months {4}% · otherwise {5}%","（自动 +{0} 天）":"(auto +{0} days)","（自动算，结单上写的为准）":"(auto — follow your statement)","至少要还":"Pay at least","。到期那天首页会出现提醒，按「记下」才会记账。":". On the due day Home reminds you; it is only recorded when you tap “Record”.","。到期那天首页会出现提醒，按「记下」才会记账。没有这一天的月份会算在月底。":". On the due day Home reminds you; it is only recorded when you tap “Record”. Months without this day use the last day.","{0} 号":"Day {0}","{0} 天，平均每天 {1}":"{0} days, {1}/day avg","每天约 {0}":"About {0}/day","结单":"Statement","上个月的资料如果不完整，比较只能参考。":"If last month’s data is incomplete, treat this as a rough guide.","（自动 {0} 天）":"(auto {0} days)","＋":"＋","－":"－","⌫":"⌫"};/*I18N_END*/   // 句子 → 英文（数字用 {0} {1} 代替；内容来自 i18n/en.py）
 /*RULES*/const I18N_RULES = [[/^(.+)这次跳过了$/, (_, d) => 'Skipped ' + tr(d)],
   [/^(\d{4})年(\d{1,2})月$/, (_, y, m) => MON[m - 1] + ' ' + y],
   [/^(\d{1,2})月$/, (_, m) => MON[m - 1]],
@@ -3232,7 +3357,8 @@ guideBox.addEventListener('click', e => {
 });
 
 /* ---------- boot ---------- */
-const APP_VER = '2026-11-20j';
+if (location.protocol === 'file:') window.__t = { S, summary, monthTxns, usage, catBudgets, spendByCat };   // 只给本机测试用
+const APP_VER = '2026-11-28a';
 // 新版：先显示手机里存的上次资料（打开快），再到 Google 拿最新的
 function replayOutbox() {
   for (const { fn, args } of store.get('ledger.outbox') || []) {
@@ -3309,6 +3435,75 @@ function showPrivacy() {
   box.onclick = e => { if (e.target === box || e.target.closest('.pp-x')) close(); };
   addEventListener('keydown', esc);
   if (!calm()) box.querySelector('.pp').animate([{ opacity: 0, transform: 'translateY(12px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+// 导出：选范围 → 用 Email（手机的分享选单）发送，或下载 CSV（Excel 可以直接打开）
+function exportCsv(range) {
+  const y = today().slice(0, 4);
+  const list = [...S.txns.values()].filter(t => range === 'all' || (range === 'year' ? t.date.startsWith(y) : t.date.startsWith(S.month)))
+    .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+  const q = v => { v = String(v ?? ''); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const head = LANG === 'en' ? ['Date', 'Time', 'In/Out', 'Amount (RM)', 'Category', 'Account', 'Description', 'Note'] : ['日期', '时间', '收/支', '金额 (RM)', '分类', '账户', '说明', '备注'];
+  const rows = list.map(t => [t.date, t.time || '', tr(t.cat === 'claim' ? '报销' : catOf(t.cat).kind === 'transfer' ? '转账' : t.dir === 'in' ? '收入' : '支出'), t.amount.toFixed(2),
+    catOf(t.cat).name, acctOf(t.account).name, t.desc || '', t.note || ''].map(q).join(','));
+  const tag = range === 'all' ? 'all' : range === 'year' ? y : S.month;
+  return { n: list.length, name: `${LANG === 'en' ? 'Ledger' : '记账'}-${tag}.csv`, text: '\ufeff' + [head.join(','), ...rows].join('\r\n') };
+}
+function showExport() {
+  let range = 'month';
+  const box = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'pp-wrap' }));
+  const draw = () => {
+    const x = exportCsv(range), canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.csv', { type: 'text/csv' })] }));
+    box.innerHTML = `<div class="pp ex" role="dialog" aria-modal="true" aria-label="导出记录"><div class="pp-top"><b>导出记录</b><button class="pp-x" aria-label="关闭">✕</button></div>
+      <div class="ex-body">
+        <div class="seg theme-seg" role="group" aria-label="范围">${[['month', monName(S.month) + (S.month.slice(0, 4) === today().slice(0, 4) ? '' : (LANG === 'en' ? ' ' : ' ') + S.month.slice(0, 4))], ['year', '今年'], ['all', '全部']]
+          .map(([k, n]) => `<button data-exr="${k}" aria-pressed="${range === k}"${k === 'month' ? ' data-notr' : ''}>${esc(n)}</button>`).join('')}</div>
+        <p class="note ex-n">共 ${x.n} 笔 · CSV 档案，Excel 和 Google Sheet 都可以打开</p>
+        <button class="btn primary" id="ex-mail" ${x.n ? '' : 'disabled'}>用 Email 发送</button>
+        <button class="btn" id="ex-dl" ${x.n ? '' : 'disabled'}>下载到手机</button>
+        <p class="note ex-tip">${canShare ? '按「用 Email 发送」会打开分享选单，选 Gmail 或电邮，档案会自动附上。' : '这个浏览器不能直接附档：会先下载档案，再打开电邮，把下载的档案附上就可以。'}</p>
+      </div></div>`;
+  };
+  const file = () => { const x = exportCsv(range); return { x, f: new File([x.text], x.name, { type: 'text/csv' }) }; };
+  const download = () => { const { x, f } = file(); const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(f), download: x.name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return x; };
+  const close = () => { box.remove(); removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  addEventListener('keydown', onKey);
+  box.onclick = async e => {
+    if (e.target === box || e.target.closest('.pp-x')) return close();
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.exr) { range = b.dataset.exr; SFX.tick(); draw(); return; }
+    if (b.id === 'ex-dl') { const x = download(); toast((LANG === 'en' ? 'Downloaded ' : '已下载 ') + x.name); SFX.done(); return; }
+    if (b.id === 'ex-mail') {
+      const { x, f } = file(), subj = `${tr('记账')} · ${x.name.replace(/\.csv$/, '')}`;
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        try { await navigator.share({ files: [f], title: subj, text: subj }); close(); } catch (er) { if (er && er.name !== 'AbortError') toast(errMsg(er)); }
+        return;
+      }
+      download();
+      location.href = `mailto:${encodeURIComponent((CONN && CONN.email) || '')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(tr('附件是刚下载的记录档案：') + x.name)}`;
+    }
+  };
+  draw();
+  if (!calm()) box.querySelector('.pp').animate([{ opacity: 0, transform: 'translateY(12px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+// 更新后第一次打开：说明有什么新功能（每次大更新换一个 NEWS_ID）
+const NEWS_ID = '2026-11-28';
+function showNews() {
+  store.set('ledger.news', NEWS_ID);
+  const items = [
+    claimOn() && ['🧾', '报销', '用信用卡付、之后可以报销的花费，分类选「报销」：不算你的个人开销，但照样算信用卡欠款。拿回钱时记一笔「收入 · 报销」。'],
+    claimOn() && ['💳', '信用卡：现在总共欠多少', '信用卡页最上面显示欠款总数，分成「这期要还」和「结单后新刷」，还有待报销金额。'],
+    ['🟠', '快超支提醒', '某个分类或整个月预算用到 80%，记账时会提醒你，首页那一格也会变橙色。'],
+    ['📊', '月初小结', '每个月 1–7 号，首页会显示上个月花了多少、和前一个月比、花最多的分类。'],
+    ['📤', '导出记录', '设置 → 数据 → 导出记录：可以用 Email 发送，或下载成 Excel 可以打开的档案。'],
+  ].filter(Boolean);
+  const box = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'pp-wrap' }));
+  box.innerHTML = `<div class="pp ex news" role="dialog" aria-modal="true" aria-label="新功能"><div class="pp-top"><b>有什么新功能</b><button class="pp-x" aria-label="关闭">✕</button></div>
+    <div class="ex-body">${items.map(([ic, h, p]) => `<div class="nw"><span class="nw-ic" aria-hidden="true">${ic}</span><div><b>${h}</b><span>${p}</span></div></div>`).join('')}
+      <button class="btn primary" id="nw-ok">知道了</button></div></div>`;
+  const close = () => box.remove();
+  box.onclick = e => { if (e.target === box || e.target.closest('.pp-x, #nw-ok')) close(); };
+  if (!calm()) box.querySelector('.pp').animate([{ opacity: 0, transform: 'translateY(12px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 function gChosen(r) {
   ['ledger.cache', 'ledger.outbox'].concat(r.created ? ['ledger.onboarded'] : []).forEach(k => store.set(k, null));   // 新建的账本才重新看完整引导
