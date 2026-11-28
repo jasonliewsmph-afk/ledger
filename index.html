@@ -1401,7 +1401,7 @@ async function gCreate() {
   const st = { ...DEFAULT_SETTINGS, cats: DEFAULT_SETTINGS.cats.map(c => ({ ...c, name: en ? tr(c.name) : c.name })),
     accounts: [{ id: 'cash', name: en ? 'Cash' : '现金', opening: 0 }], budget: { total: 0, alloc: [] }, recurring: [] };
   await GS.run(d.spreadsheetId, 'prepare_', [st]);
-  return { id: d.spreadsheetId, title: (d.properties || {}).title || '' };
+  return { id: d.spreadsheetId, title: (d.properties || {}).title || '', created: true };
 }
 // 选了旧的 Sheet：检查是不是记账的账本，缺的分页补上
 async function gUse(doc) {
@@ -1498,7 +1498,7 @@ async function reload() {
       store.set('ledger.lang', want);
     }
     render();
-    if (!S.txns.size && !store.get('ledger.onboarded') && guideBox.hidden) openGuide();
+    if (!store.get('ledger.onboarded') && guideBox.hidden) { if (!S.txns.size) openGuide(); else if (isG()) openGuide(true); }   // 登录后第一次：空账本 → 完整引导；已经有记录的旧账本 → 只看小技巧
   } catch (e) {
     if (e.auth && isG()) {   // Google 通行证过期：悄悄续期（会离开一下再回来）；不行就请用户按一下
       if (gCanSilent() && $('#overlay').hidden && guideBox.hidden) return gLogin('none', CONN.email);
@@ -1587,7 +1587,7 @@ function renderHome() {
   const remBefore = r2(b.total - (s.out - todaySpent));
   const allow = hasBud && daysLeft > 0 ? Math.max(0, r2(remBefore / daysLeft)) : 0;
   const todayLeft = r2(allow - todaySpent);
-  const mode = isCur && (store.get('ledger.heroMode') || 'today') === 'today' ? 'today' : 'month';
+  const mode = isCur && (store.get('ledger.heroMode') || 'month') === 'today' ? 'today' : 'month';
   const seg = isCur ? `<div class="hseg" role="group" aria-label="看今天或本月"><button data-hmode="today" aria-pressed="${mode === 'today'}">今天</button><button data-hmode="month" aria-pressed="${mode === 'month'}">本月</button></div>` : '';
   let budgetHtml = '';
   if (b.total > 0) {
@@ -2487,6 +2487,7 @@ function render() {
   if (WEB) { clearTimeout(render.snap); render.snap = setTimeout(() => store.set('ledger.cache', { txns: [...S.txns.values()], settings: S.settings, sheetUrl: S.sheetUrl, stmts: S.stmts || [] }), 800); }
 }
 /* 动态效果：数字滚动、进度条、超支抖一下、换页淡入、统计图长出来、记账/删除/固定开销 */
+if (!store.get('ledger.heroV2')) { store.set('ledger.heroV2', 1); store.set('ledger.heroMode', 'month'); }   // 首页默认先显示「本月」（一次性，之后照用户自己选的）
 const MO = { v: new Map(), run: new Map(), tab: null, fresh: null, hl: null, delay: 0, slide: 0 };
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
@@ -3163,9 +3164,9 @@ const guideBox = document.body.appendChild(Object.assign(document.createElement(
 const FIXED_CATS = ['other', 'income', 'topup'];
 const SUGGEST = ['油钱', '停车', '咖啡', '网购', '房租', '水电', '话费', '孩子', '宠物', '保险', '娱乐', '旅行'];
 let gd = null;
-function openGuide() {
+function openGuide(tipsOnly) {
   const s = settings(), a0 = s.accounts[0] || {};
-  gd = { step: 1, cats: new Set(s.cats.map(c => c.id)), extra: [], total: budget().total || '', acct: a0.name || '现金', opening: a0.opening || '' };
+  gd = { tipsOnly: !!tipsOnly, step: tipsOnly ? 4 : 1, cats: new Set(s.cats.map(c => c.id)), extra: [], total: budget().total || '', acct: a0.name || '现金', opening: a0.opening || '' };
   drawGuide(); guideBox.hidden = false; guideBox.scrollTop = 0;
 }
 const gChip = (k, n, on, col) => `<button class="chip" data-gk="${esc(k)}" aria-pressed="${on}">${col ? `<span class="dot" style="background:${color(col)}"></span>` : '<span aria-hidden="true">＋</span>'}${esc(n.split(' / ')[0])}</button>`;
@@ -3193,9 +3194,9 @@ function drawGuide() {
     <div class="field"><label for="g-acct">账户名称</label><input id="g-acct" value="${esc(d.acct)}" placeholder="例如：现金、TNG eWallet"></div>
     <div class="field"><label for="g-open">现在里面有多少钱（可不填）</label><input id="g-open" inputmode="decimal" value="${d.opening || ''}" placeholder="RM 0.00"></div>`;
   guideBox.innerHTML = `<div class="guide-in" role="dialog" aria-modal="true" aria-label="新手引导">
-    <div class="steps">${[1, 2, 3, 4].map(i => `<i class="${i <= d.step ? 'on' : ''}"></i>`).join('')}</div>
+    ${d.tipsOnly ? '' : `<div class="steps">${[1, 2, 3, 4].map(i => `<i class="${i <= d.step ? 'on' : ''}"></i>`).join('')}</div>`}
     ${body}
-    <div class="g-btns"><button class="btn" data-gnav="${d.step === 1 ? 'skip' : 'back'}">${d.step === 1 ? '跳过' : '上一步'}</button>
+    <div class="g-btns">${d.tipsOnly ? '' : `<button class="btn" data-gnav="${d.step === 1 ? 'skip' : 'back'}">${d.step === 1 ? '跳过' : '上一步'}</button>`}
       <button class="btn primary" data-gnav="${d.step === 4 ? 'done' : 'next'}">${d.step === 4 ? '开始记账' : d.step === 2 && !d.total ? '先跳过' : '下一步'}</button></div>
   </div>`;
 }
@@ -3204,6 +3205,7 @@ function readGuide() {
   if (gd.step === 3 && $('#g-acct')) { gd.acct = $('#g-acct').value; gd.opening = $('#g-open').value.replace(/[^0-9.\-]/g, ''); }
 }
 async function finishGuide() {
+  if (gd.tipsOnly) { store.set('ledger.onboarded', 1); guideBox.hidden = true; return; }   // 旧账本只看小技巧：不改任何设定
   readGuide();
   const s = settings(), b = budget();
   const used = new Set([...S.txns.values()].map(t => t.cat));
@@ -3230,7 +3232,7 @@ guideBox.addEventListener('click', e => {
 });
 
 /* ---------- boot ---------- */
-const APP_VER = '2026-11-20i';
+const APP_VER = '2026-11-20j';
 // 新版：先显示手机里存的上次资料（打开快），再到 Google 拿最新的
 function replayOutbox() {
   for (const { fn, args } of store.get('ledger.outbox') || []) {
@@ -3309,7 +3311,7 @@ function showPrivacy() {
   if (!calm()) box.querySelector('.pp').animate([{ opacity: 0, transform: 'translateY(12px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 function gChosen(r) {
-  ['ledger.cache', 'ledger.outbox', 'ledger.onboarded'].forEach(k => store.set(k, null));
+  ['ledger.cache', 'ledger.outbox'].concat(r.created ? ['ledger.onboarded'] : []).forEach(k => store.set(k, null));   // 新建的账本才重新看完整引导
   CONN = { ...CONN, id: r.id, title: r.title }; store.set('ledger.conn', CONN);
   S.txns = new Map(); S.settings = null; S.tab = 'home';
   document.body.classList.remove('gate'); $('#view').innerHTML = '<div class="status">正在读取账本…</div>';
@@ -3359,7 +3361,7 @@ async function gBack(r) {   // 刚从 Google 登录回来
   let email = '';
   try { email = (await gFetch('https://www.googleapis.com/oauth2/v3/userinfo')).email || ''; } catch {}
   if (await isOwnerEmail(email)) {
-    ['ledger.cache', 'ledger.outbox'].forEach(k => store.set(k, null));
+    ['ledger.cache', 'ledger.outbox', 'ledger.onboarded'].forEach(k => store.set(k, null));
     CONN = { g: 1, email, own: OWNER.exec, title: '' }; store.set('ledger.conn', CONN);
     return bootWeb();
   }
